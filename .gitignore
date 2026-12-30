@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data: downloaded on demand, never committed
+data/
+*.csv
+*.parquet
+
+# OS / editor
+.DS_Store

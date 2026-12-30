@@ -1,0 +1,58 @@
+[project]
+name = "anomaly-detection-sandbox"
+version = "0.1.0"
+description = "Sandbox for studying anomaly detection methods on Kaggle datasets."
+readme = "README.md"
+requires-python = ">=3.14,<3.16"
+# Lower bounds are the latest releases as of 2026-12-29; poetry.lock pins exact versions.
+dependencies = [
+    # Data access
+    "kagglehub>=1.0.4",
+    # Core numerics and data frames
+    # Held below 2.6 because numba 0.68.1 (used by pyod and stumpy) requires numpy<2.6.
+    # Lift the cap once a numba release supports NumPy 2.6.
+    "numpy>=2.5.5,<2.6",
+    # Not imported directly. The floor stops the resolver from backtracking to an old
+    # numba beta that declares no NumPy cap but breaks on current NumPy.
+    "numba>=0.68.1",
+    "pandas>=3.1.2",
+    "scipy>=1.18.1",            # z-scores, extreme value fits (genextreme, genpareto), convex hulls
+    # Detection methods
+    "scikit-learn>=1.10.0",     # PCA, one-class SVM, kNN, LOF, k-means, isolation forest, AdaBoost, metrics
+    "pyod[combo]>=3.6.10",      # ABOD, feature bagging, kNN/LOF variants, COPOD, ECOD and more, one API
+                                # (combo extra: score combination, needed by FeatureBagging)
+    "statsmodels>=0.15.0",      # regression, ARIMA/AR models, seasonal decomposition
+    "stumpy>=1.14.1",           # matrix profile for time series discords
+    "imbalanced-learn>=0.14.2", # over- and undersampling for supervised detection
+    # Plotting
+    "matplotlib>=3.11.2",
+    "seaborn>=0.13.2",
+]
+
+[tool.poetry]
+packages = [{ include = "helper", from = "src" }]
+
+[tool.poetry.group.notebook.dependencies]
+jupyterlab = ">=4.7.0"
+ipykernel = ">=7.4.0"
+ipywidgets = ">=8.1.9"
+nbconvert = ">=7.18.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=9.2.0"
+ruff = ">=0.17.8"
+
+# Deep learning detectors (autoencoders, LSTM models, pyod's deep models).
+# Large download, so opt in with: poetry install --with deep
+[tool.poetry.group.deep]
+optional = true
+
+[tool.poetry.group.deep.dependencies]
+torch = ">=2.16.0"
+
+[tool.ruff]
+line-length = 100
+
+[build-system]
+requires = ["poetry-core>=2.5.0"]
+build-backend = "poetry.core.masonry.api"
